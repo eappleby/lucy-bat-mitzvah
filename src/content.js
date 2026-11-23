@@ -66,7 +66,7 @@ export const copy = {
     heading: "I'm Lucy",
     body: ["I'm becoming a bat mitzvah on March 20, 2027, and I want you there."],
   },
-  reef: { heading: 'Friends and family' },
+  reef: { heading: 'My friends and family' },
   journey: {
     heading: 'How I got here',
     hint: 'Hold right arrow to walk',
@@ -93,32 +93,32 @@ export const copy = {
 // The big picture next to "I'm Lucy".
 export const mainPhoto = { id: 'curly-smile', caption: 'Me', pos: '50% 40%' }
 
-// "Friends and family" (the Reef section): Lucy growing up first, youngest first, then friends and family.
+// "My friends and family" (the Reef section), in no particular order.
 export const friends = [
-  { id: 'baby-bouncer', caption: 'Me and my BFF', pos: '45% 35%' },
-  { id: 'toddler-curls', caption: "I'm 2!", pos: '50% 40%' },
-  { id: 'ice-cream-cone', caption: 'Yum', pos: '50% 10%' },
-  { id: 'camp-dinner', caption: 'Out camping', pos: '55% 40%' },
-  { id: 'couch-four', caption: 'Me, Hazel and the cousins', pos: '50% 40%' },
-  { id: 'art-class', caption: 'Me and Naomi', pos: '62% 30%' },
-  { id: 'sidewalk-chalk', caption: 'Park Slope block party', pos: '45% 45%' },
-  { id: 'ice-cream-bench', caption: 'Ice cream with friends in PJs', pos: '40% 45%' },
+  { id: 'halloween-night', caption: 'It was like that when we found it', pos: '50% 45%' },
   { id: 'jersey-day', caption: 'My first Pembroke friends', pos: '50% 25%' },
-  { id: 'class-project', caption: 'Nailed it!', pos: '50% 30%' },
-  { id: 'big-jump', caption: 'PS 107 Spring Fling', pos: '50% 50%' },
-  { id: 'rink-hug', caption: '5th grade skating trip', pos: '50% 30%' },
-  { id: 'floor-pile', caption: 'Cousins', pos: '50% 50%' },
+  { id: 'birthday-sleepover', caption: 'Birthday sleepover', pos: '45% 50%' },
   { id: 'camp-mud', caption: 'Mestival at Pembroke', pos: '50% 40%' },
   { id: 'sidewalk-trio', caption: "Don't ask", pos: '50% 35%' },
-  { id: 'halloween-night', caption: 'It was like that when we found it', pos: '50% 45%' },
-  { id: 'wig-day', caption: 'Gnarly, dude!', pos: '50% 40%' },
-  { id: 'birthday-sleepover', caption: 'Birthday sleepover', pos: '45% 50%' },
-  { id: 'twins-hug', caption: "We're totally twins", pos: '50% 15%' },
-  { id: 'boat-dad', caption: 'On a boat with dad', pos: '50% 40%' },
-  { id: 'cheese-night', caption: 'I love cheese!', pos: '50% 15%' },
-  { id: 'shopping-trip', caption: 'Shopping with Aunt Shiri', pos: '50% 40%' },
+  { id: 'big-jump', caption: 'PS 107 Spring Fling', pos: '50% 50%' },
+  { id: 'class-project', caption: 'Nailed it!', pos: '50% 30%' },
+  { id: 'couch-four', caption: 'Me, Hazel and the cousins', pos: '50% 40%' },
+  { id: 'art-class', caption: 'Me and Naomi', pos: '62% 30%' },
+  { id: 'camp-dinner', caption: 'Out camping', pos: '55% 40%' },
   { id: 'ms51-dance', caption: 'Halloween Dance at MS 51', pos: '50% 30%' },
+  { id: 'rink-hug', caption: '5th grade skating trip', pos: '50% 30%' },
+  { id: 'shopping-trip', caption: 'Shopping with Aunt Shiri', pos: '50% 40%' },
+  { id: 'sidewalk-chalk', caption: 'Park Slope block party', pos: '45% 45%' },
+  { id: 'ice-cream-cone', caption: 'Yum', pos: '50% 10%' },
+  { id: 'baby-bouncer', caption: 'Me and my BFF', pos: '45% 35%' },
+  { id: 'boat-dad', caption: 'On a boat with dad', pos: '50% 40%' },
   { id: 'quads-stoop', caption: 'Halloween with the Quads', pos: '50% 55%' },
+  { id: 'toddler-curls', caption: "I'm 2!", pos: '50% 40%' },
+  { id: 'floor-pile', caption: 'Cousins', pos: '50% 50%' },
+  { id: 'cheese-night', caption: 'I love cheese!', pos: '50% 15%' },
+  { id: 'ice-cream-bench', caption: 'Ice cream with friends in PJs', pos: '40% 45%' },
+  { id: 'wig-day', caption: 'Gnarly, dude!', pos: '50% 40%' },
+  { id: 'twins-hug', caption: "We're totally twins", pos: '50% 15%' },
 ]
 
 // Every photo on the site, for looking one up by id (the movie uses this).

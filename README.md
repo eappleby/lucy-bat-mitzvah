@@ -181,7 +181,7 @@ An easter egg with no instructions. The 8-bit Lucy from "How I got here" hides i
 - **Watch the answers:** Admin > Guest list shows each household as Confirmed, Not confirmed, or Needs address. Info from the shared `/address` link arrives in Admin > Inbox; saving it to a household fills in the address and adds any family members it does not have yet.
 - **Mailing labels:** Admin > Guest list > Export for mailing labels.
 - **Change words:** edit `src/content.js`.
-- **Add a photo:** `npm run photo -- reference/IMG_1234.jpg beach-day`, then add the id to `friends` (Friends and family, with Lucy growing up first, youngest first) in `src/content.js`. `mainPhoto` is the big circle at the top of Meet Lucy. Photos at the end of `photos` are only in `/movie`; keep them so the save the date does not change.
+- **Add a photo:** `npm run photo -- reference/IMG_1234.jpg beach-day`, then add the id anywhere in `friends` (My friends and family, in no particular order) in `src/content.js`. `mainPhoto` is the big circle at the top of Meet Lucy. Photos at the end of `photos` are only in `/movie`; keep them so the save the date does not change.
 - **Lucy's drawings and stories:** Admin > Lucy's sketchbook still works, but the sketchbook is not on the page right now. Add `<Sketchbook />` back to `src/Dive.vue` when she is ready.
 
 ## The video game
