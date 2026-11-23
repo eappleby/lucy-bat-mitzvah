@@ -434,74 +434,6 @@
   border-radius: 50%;
   border: 5px solid #fff;
 }
-.snap {
-  position: relative;
-  width: min(44%, 200px);
-  padding: 8px 8px 3px;
-  background: #fff;
-  border: 0;
-  box-shadow: 0 8px 18px rgba(0, 45, 120, 0.25);
-  font-size: 1.15rem;
-  color: var(--ink);
-  transition: transform 0.2s ease;
-}
-.snap img {
-  width: 100%;
-  aspect-ratio: 1;
-  object-fit: cover;
-}
-.snap span { display: block; padding: 0.25rem 0; line-height: 1.2; }
-.snap::before {
-  content: '';
-  position: absolute;
-  top: -12px;
-  left: 50%;
-  width: 70px;
-  height: 24px;
-  background: rgba(252, 86, 75, 0.55);
-  transform: translateX(-50%) rotate(-4deg);
-}
-.snap:hover { transform: rotate(0deg) scale(1.05); }
-
-/* Lucy over the years: a row of taped polaroids on a dashed line, youngest first. */
-.years { margin-top: clamp(3rem, 8vh, 5rem); }
-.years__title {
-  font-size: clamp(1.7rem, 4.5vw, 2.4rem);
-  transform: rotate(-1.5deg);
-  transform-origin: left center;
-}
-.years__strip {
-  position: relative;
-  display: flex;
-  gap: clamp(0.8rem, 2vw, 1.4rem);
-  margin: 1.6rem 0 0;
-  padding: 1.2rem 0.4rem 1.4rem;
-  list-style: none;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  scrollbar-width: none;
-}
-.years__strip::-webkit-scrollbar { display: none; }
-.years__strip::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 52%;
-  border-top: 4px dashed rgba(0, 59, 157, 0.35);
-}
-.years__item {
-  position: relative;
-  flex: 1 0 128px;
-  max-width: 160px;
-  scroll-snap-align: center;
-}
-.years__item .snap {
-  width: 100%;
-  transform: rotate(var(--tilt));
-}
-.years__item:nth-child(even) .snap::before { background: rgba(143, 131, 217, 0.6); }
-.years__item:nth-child(3n) .snap::before { background: rgba(75, 181, 178, 0.6); }
 
 /* ---------- The reef ---------- */
 .reef__coral {
@@ -890,7 +822,6 @@ button.page:hover { transform: rotate(0deg) scale(1.04); }
   .shallows__grid,
   .bottle-bay__grid { grid-template-columns: minmax(0, 1fr); }
   .portrait { max-width: 300px; }
-  .snaps { justify-content: center; }
   .reef__coral { opacity: 0.9; }
   .gauge { top: auto; bottom: 12px; right: auto; left: 12px; transform: none; }
   .gauge__track { display: none; }

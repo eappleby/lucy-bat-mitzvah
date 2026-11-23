@@ -63,9 +63,8 @@ export const copy = {
   },
 
   shallows: {
-    heading: "Hi, I'm Lucy!",
+    heading: "I'm Lucy",
     body: ["I'm becoming a bat mitzvah on March 20, 2027, and I want you there."],
-    timelineHeading: 'Me, over the years',
   },
   reef: { heading: 'Friends and family' },
   journey: {
@@ -91,46 +90,47 @@ export const copy = {
 
 // pos is the CSS object-position used when a photo is cropped to a square or circle.
 
-// The big picture next to "Hi, I'm Lucy!".
-export const mainPhoto = { id: 'orange-gates', caption: 'Kyoto, Japan', pos: '50% 38%' }
+// The big picture next to "I'm Lucy".
+export const mainPhoto = { id: 'curly-smile', caption: 'Me', pos: '50% 40%' }
 
-// Lucy over the years, youngest first.
-export const timeline = [
-  { id: 'baby-bouncer', caption: 'Me and my BFF', pos: '45% 35%' },
-  { id: 'toddler-curls', caption: "Hi! I'm 2", pos: '50% 40%' },
-  { id: 'teal-dress', caption: 'Nature girl', pos: '45% 32%' },
-  { id: 'swim-goggles', caption: 'Fountain time', pos: '50% 30%' },
-  { id: 'helmet-hug', caption: 'Momma', pos: '62% 35%' },
-  { id: 'giant-boba', caption: 'Ordered the XL', pos: '22% 42%' },
-  { id: 'pink-jacket', caption: 'Me', pos: '50% 30%' },
-]
-
-// "Friends and family" (the Reef section).
+// "Friends and family" (the Reef section): Lucy growing up first, youngest first, then friends and family.
 export const friends = [
-  { id: 'couch-four', caption: 'Hazel and the cousins', pos: '50% 40%' },
-  { id: 'art-class', caption: 'Me and Naomi @ my 6th bday', pos: '62% 30%' },
+  { id: 'baby-bouncer', caption: 'Me and my BFF', pos: '45% 35%' },
+  { id: 'toddler-curls', caption: "I'm 2!", pos: '50% 40%' },
+  { id: 'ice-cream-cone', caption: 'Yum', pos: '50% 10%' },
+  { id: 'camp-dinner', caption: 'Out camping', pos: '55% 40%' },
+  { id: 'couch-four', caption: 'Me, Hazel and the cousins', pos: '50% 40%' },
+  { id: 'art-class', caption: 'Me and Naomi', pos: '62% 30%' },
   { id: 'sidewalk-chalk', caption: 'Park Slope block party', pos: '45% 45%' },
-  { id: 'kimonos', caption: 'PS 107 Heritage day', pos: '50% 40%' },
-  { id: 'ice-cream-bench', caption: 'Ice cream with Maui, Amelia, and Bea', pos: '40% 45%' },
+  { id: 'ice-cream-bench', caption: 'Ice cream with friends in PJs', pos: '40% 45%' },
   { id: 'jersey-day', caption: 'My first Pembroke friends', pos: '50% 25%' },
   { id: 'class-project', caption: 'Nailed it!', pos: '50% 30%' },
   { id: 'big-jump', caption: 'PS 107 Spring Fling', pos: '50% 50%' },
-  { id: 'skate-crew', caption: 'Skating at Le Frak', pos: '50% 30%' },
   { id: 'rink-hug', caption: '5th grade skating trip', pos: '50% 30%' },
-  { id: 'costume-crew', caption: 'Halloween with the Quads', pos: '50% 40%' },
-  { id: 'group-hug', caption: 'My 1st bday sleepover', pos: '50% 42%' },
   { id: 'floor-pile', caption: 'Cousins', pos: '50% 50%' },
-  { id: 'camp-mud', caption: 'Color war at Pembroke', pos: '50% 40%' },
-  { id: 'block-party', caption: 'The end of an era', pos: '50% 40%' },
+  { id: 'camp-mud', caption: 'Mestival at Pembroke', pos: '50% 40%' },
   { id: 'sidewalk-trio', caption: "Don't ask", pos: '50% 35%' },
   { id: 'halloween-night', caption: 'It was like that when we found it', pos: '50% 45%' },
+  { id: 'wig-day', caption: 'Gnarly, dude!', pos: '50% 40%' },
+  { id: 'birthday-sleepover', caption: 'Birthday sleepover', pos: '45% 50%' },
+  { id: 'twins-hug', caption: "We're totally twins", pos: '50% 15%' },
+  { id: 'boat-dad', caption: 'On a boat with dad', pos: '50% 40%' },
+  { id: 'cheese-night', caption: 'I love cheese!', pos: '50% 15%' },
+  { id: 'shopping-trip', caption: 'Shopping with Aunt Shiri', pos: '50% 40%' },
+  { id: 'ms51-dance', caption: 'Halloween Dance at MS 51', pos: '50% 30%' },
+  { id: 'quads-stoop', caption: 'Halloween with the Quads', pos: '50% 55%' },
 ]
 
 // Every photo on the site, for looking one up by id (the movie uses this).
+// The ones after friends are only in the movie, so the save the date stays the same.
 export const photos = [
   mainPhoto,
-  ...timeline,
   ...friends,
+  { id: 'orange-gates', caption: 'Kyoto, Japan', pos: '50% 38%' },
+  { id: 'giant-boba', caption: 'Ordered the XL', pos: '22% 42%' },
+  { id: 'pink-jacket', caption: 'Me', pos: '50% 30%' },
+  { id: 'costume-crew', caption: 'Halloween with the Quads', pos: '50% 40%' },
+  { id: 'block-party', caption: 'The end of an era', pos: '50% 40%' },
   { id: 'ball-pit', caption: 'Ball pit!', pos: '50% 30%' },
   { id: 'boogie-board', caption: 'Boogie boarding', pos: '82% 75%' },
 ]

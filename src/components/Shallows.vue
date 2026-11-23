@@ -1,5 +1,5 @@
 <script setup>
-import { copy, mainPhoto, timeline, photoSrc, photoThumb } from '../content.js'
+import { copy, mainPhoto, photoSrc } from '../content.js'
 import { openLightbox } from '../lib/state.js'
 import LucyPeek from './LucyPeek.vue'
 </script>
@@ -17,20 +17,6 @@ import LucyPeek from './LucyPeek.vue'
         <h2 class="zone__title">{{ copy.shallows.heading }}</h2>
         <p v-for="line in copy.shallows.body" :key="line" class="zone__body">{{ line }}</p>
       </div>
-    </div>
-
-    <div class="zone__inner years">
-      <h3 class="years__title">{{ copy.shallows.timelineHeading }}</h3>
-      <ol class="years__strip">
-        <li v-for="(p, i) in timeline" :key="p.id" class="years__item" :style="{ '--tilt': [-4, 3, -2, 4, -3, 2, -1][i % 7] + 'deg' }">
-          <LucyPeek v-if="i === 1" id="polaroid" dir="right" :x="0.96" :y="0.7" />
-          <LucyPeek v-if="i === 4" id="polaroid-2" dir="right" :x="0.96" :y="0.7" />
-          <button class="snap" :aria-label="'Open photo: ' + p.caption" @click="openLightbox(timeline, i)">
-            <img :src="photoThumb(p.id)" :style="{ objectPosition: p.pos }" :alt="p.caption" loading="lazy" />
-            <span>{{ p.caption }}</span>
-          </button>
-        </li>
-      </ol>
     </div>
   </section>
 </template>
