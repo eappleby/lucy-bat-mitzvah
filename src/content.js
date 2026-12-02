@@ -98,6 +98,17 @@ export const copy = {
     heading: 'Invitation to follow.',
     body: 'Stay tuned!',
   },
+  // The small hotel card at the bottom of Meet Lucy, under the finale. The name opens the hotel's
+  // website, the address opens a map, and the phone number is a tap to call link.
+  stay: {
+    heading: 'Where to stay',
+    name: 'Hotel Le Bleu',
+    siteUrl: 'https://www.hotellebleu.com/',
+    address: '370 4th Avenue, Brooklyn, NY 11215',
+    mapUrl: 'https://maps.google.com/?q=Hotel+Le+Bleu,+370+4th+Avenue,+Brooklyn,+NY+11215',
+    phone: '718-625-1500',
+    code: 'LABM',
+  },
 }
 
 // pos is the CSS object-position used when a photo is cropped to a square or circle.

@@ -5,7 +5,7 @@ The website for Lucy Appleby's bat mitzvah on March 20, 2027 in Park Slope, Broo
 Right now the site does three jobs:
 
 1. **Checks everyone's contact info.** Each household gets a personal email, "Contact info up to date?", that shows what we have for them (address, phone, email, and family with relationships). When everything is there it offers Confirm info and Update info. Anything missing is marked "We still need this" and the button becomes Add missing info, so people fill it in rather than confirm an incomplete card. When we have no address, it asks for their contact info instead.
-2. **Meet Lucy** (`/`), a fun page linked from the save the date card: a hello from Lucy, photos of her with her friends and family, an 8-bit video game of her growing up that you walk through with the arrows, a message in a bottle, and "Invitation to follow. Stay tuned!" Lucy also plays hide and seek down the page as an easter egg. It stays behind a "Coming soon" page with a small game (Pearl dive, with a shared top 10 of arcade style initials) until it is switched on in the admin.
+2. **Meet Lucy** (`/`), a fun page linked from the save the date card: a hello from Lucy, photos of her with her friends and family, an 8-bit video game of her growing up that you walk through with the arrows, a message in a bottle, "Invitation to follow. Stay tuned!", and a small Where to stay card at the bottom (Hotel Le Bleu, with the phone number and the room block code). Lucy also plays hide and seek down the page as an easter egg. It stays behind a "Coming soon" page with a small game (Pearl dive, with a shared top 10 of arcade style initials) until it is switched on in the admin.
 3. **An admin** for the guest list, the contact emails, and the Meet Lucy switch.
 
 RSVPs by personal link, hotels, and the schedule come later. The database tables for RSVPs already exist.
@@ -186,6 +186,7 @@ An easter egg with no instructions. The 8-bit Lucy from "How I got here" hides i
 - **Watch the answers:** Admin > Guest list shows each household as Confirmed, Not confirmed, or Needs address. Info from the shared `/address` link arrives in Admin > Inbox; saving it to a household fills in the address and adds any family members it does not have yet.
 - **Mailing labels:** Admin > Guest list > Export for mailing labels.
 - **Change words:** edit `src/content.js`.
+- **Hotel:** the Where to stay card at the bottom of Meet Lucy (in `components/Finale.vue`) shows the hotel name (opens the hotel's website), address (opens a map), phone (tap to call), and room block code from `copy.stay` in `src/content.js`. It is not in any email.
 - **Add a photo:** `npm run photo -- reference/IMG_1234.jpg beach-day`, then add the id anywhere in `friends` (My friends and family, in no particular order) in `src/content.js`. `mainPhoto` is the big circle at the top of Meet Lucy. Photos at the end of `photos` are only in `/movie`; keep them so the save the date does not change.
 - **Lucy's drawings and stories:** Admin > Lucy's sketchbook still works, but the sketchbook is not on the page right now. Add `<Sketchbook />` back to `src/Dive.vue` when she is ready.
 

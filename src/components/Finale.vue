@@ -10,6 +10,13 @@ import LucyPeek from './LucyPeek.vue'
       <img class="finale__clam" src="/art/clam.webp" alt="" />
       <h2 class="finale__title">{{ copy.finale.heading }}</h2>
       <p class="finale__body">{{ copy.finale.body }}</p>
+
+      <section class="stay" aria-labelledby="stay-heading">
+        <h2 id="stay-heading" class="stay__heading">{{ copy.stay.heading }}</h2>
+        <p class="stay__name"><a :href="copy.stay.siteUrl" target="_blank" rel="noopener">{{ copy.stay.name }}</a></p>
+        <a class="stay__address" :href="copy.stay.mapUrl" target="_blank" rel="noopener">{{ copy.stay.address }}</a>
+        <p class="stay__book">Call <a :href="'tel:' + copy.stay.phone.replace(/\D/g, '')">{{ copy.stay.phone }}</a> and give the code "{{ copy.stay.code }}"</p>
+      </section>
     </div>
 
     <LucyPeek id="sand" :x="0.35" :y="0.07" />

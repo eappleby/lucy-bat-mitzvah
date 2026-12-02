@@ -56,6 +56,6 @@ Hidden for now: Lucy's sketchbook section (component kept, admin still works).
 
 Photos and captions on Meet Lucy came from the family. "Me, over the years" was folded into "My friends and family" (`friends`), so `timeline` is gone. Photos that left Meet Lucy but are in `/movie` stay at the end of `photos`.
 
-Not built yet: RSVP pages on `/i/<token>` (tables `events`, `household_events`, `rsvps` and `households.personal_message` are ready), hotels and schedule pages, invitation emails.
+Not built yet: RSVP pages on `/i/<token>` (tables `events`, `household_events`, `rsvps` and `households.personal_message` are ready), schedule and other pages (for now the hotel is only the small Where to stay card at the bottom of Meet Lucy, `copy.stay`, kept out of every email), invitation emails.
 
 Not yet verified against the live services: admin sign in with a real account, and a real CloudMailin send. Both were tested with stand-ins only. The Meet Lucy switch starts off.

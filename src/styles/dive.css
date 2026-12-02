@@ -676,6 +676,42 @@ button.page:hover { transform: rotate(0deg) scale(1.04); }
   transform: rotate(1.5deg);
 }
 
+/* Where to stay: a small card under the finale. */
+.stay {
+  width: min(100%, 25rem);
+  margin-top: 2.8rem;
+  padding: 1.1rem 1.4rem 1.2rem;
+  background: var(--pearl);
+  border: 2.5px solid var(--ink);
+  border-radius: var(--wobble);
+  box-shadow: 5px 6px 0 rgba(0, 20, 70, 0.3);
+  color: var(--ink);
+}
+.stay__heading {
+  margin: 0;
+  color: var(--coral);
+  font-size: 1.5rem;
+  transform: rotate(-1.5deg);
+}
+.stay__name {
+  margin: 0.4rem 0 0;
+  font-family: var(--display);
+  font-weight: 650;
+  font-size: 1.35rem;
+}
+.stay__name a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.stay__address {
+  display: inline-block;
+  margin-top: 0.15rem;
+  color: var(--ink);
+  font-size: 1.15rem;
+}
+.stay__book {
+  margin: 0.6rem 0 0;
+  font-size: 1.15rem;
+}
+.stay__book a { color: var(--ink); font-weight: 700; white-space: nowrap; }
+
 .floor__sand {
   position: absolute;
   left: -5%;
