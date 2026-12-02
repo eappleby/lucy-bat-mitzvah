@@ -4,7 +4,8 @@
 //   npm run dev                       (in one terminal)
 //   node scripts/render-email-art.cjs [base url]
 //
-// Writes public/email/header-check.jpg, header-new.jpg, and footer.jpg at twice their email size.
+// Writes public/email/header-check.jpg, header-new.jpg, header-art.jpg (the save the date's top
+// strip, art only), and footer.jpg at twice their email size.
 // The headings come from copy.contact in src/content.js; keep them in step if those change.
 
 const { chromium } = require('playwright')
@@ -21,6 +22,7 @@ const css = `
     font-variation-settings: 'BNCE' 0, 'INFM' 100; font-size: 46px; line-height: 1; transform: rotate(-1.5deg); }
   .wave { left: 235px; top: 206px; width: 130px; }
   .foot { height: 120px; }
+  .art { height: 150px; }
 `
 
 const header = (text) => `
@@ -34,6 +36,17 @@ const header = (text) => `
     <img src="/art/seaweed-a.webp" style="right:70px; top:186px; width:38px" />
     <p class="title">${text}</p>
     <img class="wave" src="/art/wave.webp" />
+  </div>`
+
+// The save the date's top strip: the header art with no heading, so the live text sits under it.
+const artStrip = `
+  <div class="sheet art">
+    <img src="/art/coral-orange-a.webp" style="left:-14px; top:-14px; width:150px" />
+    <img src="/art/fish-orange-trio.webp" style="left:150px; top:84px; width:60px" />
+    <img src="/art/fish-blue-school.webp" style="left:236px; top:22px; width:92px" />
+    <img src="/art/turtle.webp" style="right:76px; top:6px; width:104px" />
+    <img src="/art/starfish.webp" style="right:6px; top:4px; width:66px" />
+    <img src="/art/shell-pearls.webp" style="right:16px; top:92px; width:52px" />
   </div>`
 
 const footer = `
@@ -53,6 +66,7 @@ const footer = `
   const sheets = [
     ['header-check', header('Contact info up to date?')],
     ['header-new', header("What's your contact info?")],
+    ['header-art', artStrip],
     ['footer', footer],
   ]
   for (const [name, html] of sheets) {

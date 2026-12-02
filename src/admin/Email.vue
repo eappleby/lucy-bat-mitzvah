@@ -25,9 +25,9 @@ const results = ref(null)
 const subjects = reactive({
   first: { check: copy.contact.subjectCheck, fresh: copy.contact.subjectNew },
   followup: { check: copy.contact.followUp.subjectCheck, fresh: copy.contact.followUp.subjectNew },
-  savedate: { check: copy.saveTheDate.subject, fresh: copy.saveTheDate.subject },
+  savedate: { check: copy.saveTheDate.subject }, // one subject for everyone
 })
-const subjectFor = (h) => (hasInfo(h) ? subjects[kind.value].check : subjects[kind.value].fresh)
+const subjectFor = (h) => (saveDate.value || hasInfo(h) ? subjects[kind.value].check : subjects[kind.value].fresh)
 const build = (household) =>
   saveDate.value
     ? buildSaveTheDateEmail({ household, origin, subject: subjectFor(household) })
@@ -193,7 +193,7 @@ async function sendAll() {
 <template>
   <section>
     <div class="atools"><h2>Email</h2></div>
-    <p v-if="saveDate" class="ahint">The save the date shows the card, greets the main contact by first name, and links to the animated save the date. If we don't have their mailing address, it asks them to add it so they get the invitation. Sending it marks the date on the Guest list, where you can also mark cards you mailed.</p>
+    <p v-if="saveDate" class="ahint">The save the date looks like the top of Meet Lucy: Lucy Appleby's Bat Mitzvah, the date, and the place, then "Want to see more?" with a link to the site. It is the same for every household. Sending it marks the date on the Guest list, where you can also mark cards you mailed.</p>
     <p v-else class="ahint">Each household gets its own email showing what we have for them (address, phone, email, family). If everything is there, it asks "Still correct?" with Confirm info and Update info buttons. If something is missing, it marks it and asks them to add it. Every answer is saved to the guest list.</p>
     <p v-if="followUp" class="ahint">The follow up is a short personal note in plain text (no HTML, which helps with spam filters). It greets the main contact by first name and shows only the address and phone. If both are there it asks them to confirm or update; if either is missing it asks them to reply with it or fill out the form. Replies come to your inbox, so add those to the guest list by hand. It only goes to households that already got the first email and have not confirmed or sent their info.</p>
 
@@ -215,8 +215,11 @@ async function sendAll() {
               <option value="savedate">Save the date ({{ countFor('stdunsent') }} not sent)</option>
             </select>
           </label>
-          <label class="afield"><span>Subject when we have their {{ saveDate ? 'address' : 'info' }}</span><input v-model="subjects[kind].check" /></label>
-          <label class="afield"><span>Subject when we don't</span><input v-model="subjects[kind].fresh" /></label>
+          <label v-if="saveDate" class="afield"><span>Subject</span><input v-model="subjects.savedate.check" /></label>
+          <template v-else>
+            <label class="afield"><span>Subject when we have their info</span><input v-model="subjects[kind].check" /></label>
+            <label class="afield"><span>Subject when we don't</span><input v-model="subjects[kind].fresh" /></label>
+          </template>
           <div class="atools">
             <span class="atools__gap"></span>
             <button type="button" class="abtn abtn--small" :disabled="sending || !status?.configured || !preview" @click="sendTest">Send this preview to {{ userEmail }}</button>
@@ -240,7 +243,6 @@ async function sendAll() {
         <p v-if="saveDate && noEmailNoSaveDate" class="ahint">{{ plural(noEmailNoSaveDate, 'household') }} without a save the date {{ noEmailNoSaveDate === 1 ? 'has' : 'have' }} no email on file. Mark them on the Guest list once you mail or text it.</p>
         <p v-else-if="!saveDate && noEmail" class="ahint">{{ plural(noEmail, 'household') }} that {{ noEmail === 1 ? 'has' : 'have' }} not confirmed {{ noEmail === 1 ? 'has' : 'have' }} no email on file. Text them their personal link from the Guest list tab.</p>
         <p v-if="followUp && unmatched" class="anote anote--warn">{{ plural(unmatched, 'answer') }} from the shared form {{ unmatched === 1 ? 'is' : 'are' }} waiting in the Inbox. Save {{ unmatched === 1 ? 'it' : 'them' }} to a household first so no one who already answered gets a reminder.</p>
-        <p v-if="saveDate && unmatched" class="anote anote--warn">{{ plural(unmatched, 'answer') }} from the shared form {{ unmatched === 1 ? 'is' : 'are' }} waiting in the Inbox. Save {{ unmatched === 1 ? 'it' : 'them' }} to a household first so no one who already sent an address is asked for it again.</p>
 
         <div v-if="!candidates.length" class="aempty">
           <h2>No one to email in this group</h2>

@@ -4,9 +4,8 @@
 // or header-new.jpg when we have no address yet); see scripts/render-email-art.cjs.
 // The follow up (followUp: true) is a short personal note in plain text with no HTML part,
 // which spam filters treat more kindly. It shows only the address and phone; the link has the rest.
-// buildSaveTheDateEmail is the save the date: the card as a picture, a link to the animated one
-// at /movie, and a request for the mailing address when we don't have it.
-import { copy, event } from '../content.js'
+// buildSaveTheDateEmail is the save the date, laid out like the top of Meet Lucy in live text.
+import { copy } from '../content.js'
 import { addressLines, contactBlocks, missingFrom } from '../lib/contact.js'
 
 const t = copy.contact
@@ -149,44 +148,41 @@ export function buildContactEmail({ household: h, origin, subject, followUp = fa
   return { to: h.email, subject, html, text, tag: 'contact-check' }
 }
 
-// The save the date email. The card picture and the button both open the animated save the date.
+// The save the date email, laid out like the top of Meet Lucy: "Lucy Appleby's", a big BAT
+// MITZVAH, the wave, the date and place, then a link to the site. The words are live text in
+// the site's hand lettered fonts where the email program loads web fonts (Apple Mail does,
+// Gmail does not), with a plain fallback. The art strips are public/email/header-art.jpg and
+// footer.jpg (scripts/render-email-art.cjs); the wave is public/email/wave.png.
+const HAND = "'Shantell Sans', 'Patrick Hand', 'Avenir Next', 'Trebuchet MS', Helvetica, Arial, sans-serif"
+const FONTS = 'https://fonts.googleapis.com/css2?family=Shantell+Sans:wght@500;600&display=swap'
+
 export function buildSaveTheDateEmail({ household: h, origin, subject }) {
   const s = copy.saveTheDate
-  const link = `${origin}/i/${h.invite_token}`
-  const movie = `${origin}/movie`
-  const first = (h.guests || []).find((g) => g.is_primary)?.first_name?.trim()
-  const greeting = first ? s.greeting.replace('{name}', first) : s.greetingNoName
-  const body = s.body.replace('{date}', event.dateText)
-  const needsAddress = !hasInfo(h)
   subject = subject || s.subject
-
-  const ending = needsAddress
-    ? `${para(s.needAddress, 17)}<div>${button(`${link}?answer=no`, s.addAddress, CORAL)}</div>`
-    : `<p style="margin:6px 0 0; font-family:${FONT}; font-size:22px; font-weight:bold; color:${INK};">${esc(s.toFollow)}</p>`
+  const line = (text, size, extra = '') =>
+    `<p style="margin:0; font-family:${HAND}; font-size:${size}px; line-height:1.1; color:${INK};${extra}">${esc(text)}</p>`
 
   const html = `<!doctype html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(subject)}</title></head>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(subject)}</title>
+<link href="${FONTS}" rel="stylesheet"></head>
 <body style="margin:0; padding:0; background:#d9f3fb;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#d9f3fb"><tr><td align="center" style="padding:24px 12px;">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="width:100%; max-width:600px; border-radius:8px; overflow:hidden;">
-<tr><td><a href="${movie}"><img src="${origin}/email/save-the-date.jpg" width="600" alt="${esc(s.cardAlt)}" style="display:block; width:100%; height:auto; border:0;"></a></td></tr>
-<tr><td align="center" style="padding:10px 24px 30px; text-align:center;">
-<p style="margin:0 0 8px; font-family:${FONT}; font-size:24px; font-weight:bold; color:${INK};">${esc(greeting)}</p>
-${para(body)}
-<div style="margin:0 0 22px;">${button(movie, s.watch, CYAN)}</div>
-${ending}
-<p style="margin:22px 0 0; font-family:${FONT}; font-size:18px; color:${INK};">${esc(s.signoff)}</p>
+<tr><td><img src="${origin}/email/header-art.jpg" width="600" alt="" style="display:block; width:100%; height:auto; border:0;"></td></tr>
+<tr><td align="center" style="padding:0 24px 8px; text-align:center;">
+${line(s.whose, 30, ' font-weight:500;')}
+${line(s.title.join(' ').toUpperCase(), 58, ' font-weight:600; letter-spacing:1px; margin-top:6px;')}
+<img src="${origin}/email/wave.png" width="150" alt="" style="display:block; width:150px; height:auto; margin:14px auto 12px; border:0;">
+${line(s.date, 32, ' font-weight:500;')}
+${line(s.place, 21, ' margin-top:8px;')}
+<p style="margin:34px 0 4px; font-family:${HAND}; font-size:22px; font-weight:600; color:${CORAL};">${esc(s.more)}</p>
+<div>${button(origin, s.link, CYAN)}</div>
 </td></tr>
+<tr><td><img src="${origin}/email/footer.jpg" width="600" alt="" style="display:block; width:100%; height:auto; border:0;"></td></tr>
 </table>
-${needsAddress ? `<p style="margin:14px 0 0; font-family:${FONT}; font-size:12px; color:#33507e;">This link is just for you: <a href="${link}" style="color:#33507e;">${esc(link)}</a></p>` : ''}
 </td></tr></table>
 </body></html>`
 
-  const text = [
-    greeting, '', body, '', `${s.watch}: ${movie}`, '',
-    ...(needsAddress ? [s.needAddress, `${s.addAddress}: ${link}?answer=no`] : [s.toFollow]),
-    '', s.signoff,
-  ].join('\n')
-
+  const text = [s.whose, s.title.join(' '), s.date, s.place, '', s.more, origin].join('\n')
   return { to: h.email, subject, html, text, tag: 'save-the-date' }
 }
