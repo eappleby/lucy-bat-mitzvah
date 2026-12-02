@@ -6,6 +6,7 @@
 // See lib/hideSeek.js for when she peeks.
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { copy } from '../content.js'
+import { onPagePress } from '../lib/tap.js'
 import { catchLucy, found, hoverIn, hoverOut, peek, register, revealed, setVisible, tapReveal, unregister } from '../lib/hideSeek.js'
 
 const props = defineProps({
@@ -73,44 +74,42 @@ function place() {
 }
 
 // The drawing and the section's content sit on top of her, so a click on her never reaches
-// her button. While she is out, check every click on the page against the part of her that
-// shows (her sprite inside the clipping box, plus a little slack for small fingers).
+// her button. Instead, every press on the page (lib/tap.js, which also hears finger taps on
+// an iPhone) is checked against the part of her that shows: her sprite inside the clipping
+// box, plus a little slack, more for a finger than for a mouse.
 const SLACK = 8
-function onPageClick(e) {
-  const box = el.value?.getBoundingClientRect()
-  const me = el.value?.firstElementChild?.getBoundingClientRect()
-  if (!box || !me) return
-  const left = Math.max(box.left, me.left) - SLACK
-  const right = Math.min(box.right, me.right) + SLACK
-  const top = Math.max(box.top, me.top) - SLACK
-  const bottom = Math.min(box.bottom, me.bottom) + SLACK
-  if (e.clientX < left || e.clientX > right || e.clientY < top || e.clientY > bottom) return
-  e.preventDefault()
-  e.stopPropagation()
-  catchLucy(props.id)
-}
-
+const TOUCH_SLACK = 14
 // Once she has shown herself here, a mouse over the spot (where she leans out, plus a
 // margin) brings her back out until it leaves. Touch screens have no hover, so there a
 // tap on the spot brings her out for a moment instead, and a second tap on her catches her.
 const MARGIN = 18
 let hovering = false
-let lastPointer = 'mouse'
-function inSpot(e) {
+let stopPress
+function inSpot(x, y) {
   const r = el.value?.getBoundingClientRect()
-  return !!r && e.clientX > r.left - MARGIN && e.clientX < r.right + MARGIN && e.clientY > r.top - MARGIN && e.clientY < r.bottom + MARGIN
+  return !!r && x > r.left - MARGIN && x < r.right + MARGIN && y > r.top - MARGIN && y < r.bottom + MARGIN
 }
-function onPointerDown(e) {
-  lastPointer = e.pointerType
-}
-function onSpotTap(e) {
-  // Only while she is hidden; once she is out, onPageClick handles the catch.
-  if (lastPointer === 'mouse' || phase.value !== 'hidden' || !revealed.has(props.id) || !inSpot(e)) return
-  tapReveal(props.id)
+function onPress({ x, y, touch }) {
+  if (phase.value === 'hidden') {
+    if (touch && revealed.has(props.id) && inSpot(x, y)) tapReveal(props.id)
+    return false
+  }
+  // She is out (peeking, caught, or at a found spot, where a press gives another hug).
+  const box = el.value?.getBoundingClientRect()
+  const me = el.value?.firstElementChild?.getBoundingClientRect()
+  if (!box || !me) return false
+  const slack = touch ? TOUCH_SLACK : SLACK
+  const left = Math.max(box.left, me.left) - slack
+  const right = Math.min(box.right, me.right) + slack
+  const top = Math.max(box.top, me.top) - slack
+  const bottom = Math.min(box.bottom, me.bottom) + slack
+  if (x < left || x > right || y < top || y > bottom) return false
+  catchLucy(props.id)
+  return true
 }
 function onPointerMove(e) {
   if (e.pointerType !== 'mouse' || !revealed.has(props.id)) return
-  const inside = inSpot(e)
+  const inside = inSpot(e.clientX, e.clientY)
   if (inside && !hovering) {
     hovering = true
     hoverIn(props.id)
@@ -120,16 +119,9 @@ function onPointerMove(e) {
   }
 }
 
-// She can be clicked while peeking out, and at a found spot (for another hug).
-watch(
-  phase,
-  (p) => {
-    if (p === 'out') place()
-    if (p === 'out' || p === 'stay') document.addEventListener('click', onPageClick, true)
-    else if (p === 'hidden') document.removeEventListener('click', onPageClick, true)
-  },
-  { immediate: true },
-)
+watch(phase, (p) => {
+  if (p === 'out') place()
+})
 
 onMounted(() => {
   register(props.id)
@@ -145,8 +137,7 @@ onMounted(() => {
   }
   window.addEventListener('resize', place)
   document.addEventListener('pointermove', onPointerMove, { passive: true })
-  document.addEventListener('pointerdown', onPointerDown, { passive: true, capture: true })
-  document.addEventListener('click', onSpotTap)
+  stopPress = onPagePress(onPress)
   // The drawing may not have loaded yet, so place her again once it has.
   artEl()?.addEventListener?.('load', place)
   checkReady()
@@ -156,10 +147,8 @@ onUnmounted(() => {
   observer?.disconnect()
   unregister(props.id)
   window.removeEventListener('resize', place)
-  document.removeEventListener('click', onPageClick, true)
+  stopPress?.()
   document.removeEventListener('pointermove', onPointerMove)
-  document.removeEventListener('pointerdown', onPointerDown, { capture: true })
-  document.removeEventListener('click', onSpotTap)
 })
 </script>
 

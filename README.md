@@ -56,6 +56,7 @@ src/
   lib/supabase.js           Supabase client
   lib/state.js              Lightbox and reduced motion
   lib/hideSeek.js           Hide and seek on Meet Lucy: spots, timing, what was found
+  lib/tap.js                Mouse clicks and finger taps anywhere on the page, as one signal (used by LucyPeek.vue)
   lib/contact.js            The contact card (address, family, what is missing), shared by the page, email, and admin
   admin/                    The admin, loaded only at /admin
   admin/emailTemplate.js    The contact email and its follow up
@@ -169,6 +170,8 @@ An easter egg with no instructions. The 8-bit Lucy from "How I got here" hides i
 
 - Timing and the list of spots are at the top of `src/lib/hideSeek.js`. Each spot is a `<LucyPeek>` placed right before the drawing it hides behind (two spots can sit before the same drawing), with `dir` (the way she leans out), `x`/`y` (where on the drawing her feet line up), and for side spots an optional `reach` (how much of her leans out). Adding or removing a spot means changing both. Check a new spot at phone, tablet, and desktop widths: the edge where she is cut off must land on a solid part of the drawing.
 - The drawings sit on top of her, so `LucyPeek` checks clicks on the page against the visible part of her instead of relying on her button. Her button is still there for keyboard users while she is out.
+- Presses on Lucy and on her spots come through `src/lib/tap.js`, not a `click` listener on the document. An iPhone sends no click for a tap on something that is not clickable itself (a drawing, a heading, open water), so the document never heard taps on a hidden spot. `tap.js` reads finger and pen taps from pointer events, keeps `click` for the mouse and keyboard, ignores swipes, and when Lucy uses a press it stops that press from also reaching the button or photo underneath. Check any change to this on a real iPhone; desktop browsers and their phone modes send the click anyway.
+
 - To tune a spot, run `npm run dev`, scroll to it, and call `__hideSeek.show('clam')` in the browser console (`__hideSeek.hide()`, `__hideSeek.reset()`). This only exists in dev.
 - The words are in `copy.hideSeek` in `src/content.js`.
 
