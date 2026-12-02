@@ -170,7 +170,7 @@
 .ahint { margin: 0 0 1rem; color: #4a6590; max-width: 70ch; }
 .astats {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 0.7rem;
 }
 .astats > div {
@@ -431,3 +431,17 @@
   .aemail { grid-template-columns: minmax(0, 1fr); }
   .aemail__preview { position: static; }
 }
+
+/* Guest list: what went out to each household, and marking it for several at once. */
+.asent span { display: block; white-space: nowrap; color: #33507e; }
+.amark {
+  position: sticky;
+  top: 62px;
+  z-index: 5;
+  margin: 0 0 0.8rem;
+  padding: 0.55rem 0.8rem;
+  background: #fff7ea;
+  border: 1.5px solid var(--sun);
+  border-radius: 12px;
+}
+.amark__day { display: inline-flex; align-items: center; gap: 0.4rem; }

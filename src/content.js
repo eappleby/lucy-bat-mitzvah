@@ -62,6 +62,22 @@ export const copy = {
     },
   },
 
+  // The save the date email, sent from the admin Email tab. The picture is the card itself
+  // (public/email/save-the-date.jpg). {name} is the main contact's first name; {date} comes
+  // from `event` above. needAddress shows only when we have no mailing address.
+  saveTheDate: {
+    subject: "Save the date for Lucy's bat mitzvah!",
+    greeting: 'Hi {name}!',
+    greetingNoName: 'Hi!',
+    body: "I'm becoming a bat mitzvah on {date}, and I want you there.",
+    watch: 'Watch my save the date',
+    needAddress: "I don't have your mailing address yet. Add it so you get my invitation.",
+    addAddress: 'Add my address',
+    toFollow: 'Invitation to follow!',
+    signoff: 'Love, Lucy',
+    cardAlt: "Save the date for Lucy Appleby's bat mitzvah, March 20, 2027, Park Slope, Brooklyn NY",
+  },
+
   shallows: {
     heading: "I'm Lucy",
     body: ["I'm becoming a bat mitzvah on March 20, 2027, and I want you there."],

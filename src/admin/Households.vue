@@ -2,7 +2,7 @@
 import { computed, reactive, ref } from 'vue'
 import { supabase } from '../lib/supabase.js'
 import { SITE_URL } from '../../shared/public-config.js'
-import { store, toast, failed, loadHouseholds, hasAddress, addressLine, guestNames, inviteLink, copyText, plural, addressStatus, statusLabel, setMeetLucyOpen } from './store.js'
+import { store, toast, failed, loadHouseholds, hasAddress, addressLine, guestNames, inviteLink, copyText, plural, addressStatus, statusLabel, setMeetLucyOpen, formatDay, toDateInput, fromDateInput, today } from './store.js'
 import { parseCsv, rowsToHouseholds, downloadCsv } from './csv.js'
 import { RELATIONSHIPS, familyLine, fullName } from '../lib/contact.js'
 
@@ -13,6 +13,10 @@ const editing = ref(null) // a working copy of the household being edited
 const saving = ref(false)
 const confirmDelete = ref(false)
 const importing = reactive({ open: false, text: '', busy: false })
+// Households ticked in the list, for marking what was sent to all of them at once.
+const picked = ref(new Set())
+const markDay = ref(today())
+const marking = ref(false)
 
 const groups = computed(() => [...new Set(store.households.map((h) => h.group_tag).filter(Boolean))].sort())
 
@@ -24,6 +28,7 @@ const stats = computed(() => {
     confirmed: count('confirmed'),
     unconfirmed: count('unconfirmed'),
     needed: count('needed'),
+    saveDates: store.households.filter((h) => h.save_the_date_sent_at).length,
   }
 })
 
@@ -32,11 +37,46 @@ const rows = computed(() => {
   return store.households.filter((h) => {
     if (['needed', 'unconfirmed', 'confirmed'].includes(filter.value) && addressStatus(h) !== filter.value) return false
     if (filter.value === 'noemail' && h.email) return false
+    if (filter.value === 'nocontact' && h.address_request_sent_at) return false
+    if (filter.value === 'nosavedate' && h.save_the_date_sent_at) return false
+    if (filter.value === 'savedate' && !h.save_the_date_sent_at) return false
     if (group.value && h.group_tag !== group.value) return false
     if (!q) return true
     return [h.name, h.greeting, h.email, h.phone, h.city, h.notes, guestNames(h)].some((v) => (v || '').toLowerCase().includes(q))
   })
 })
+
+// What went out to a household and when: the contact email and the save the date. The
+// save the date date is when it first went out, by mail or email; the email log says when
+// it was emailed, which is shown too when it was on another day.
+const sentLine = (iso) => (iso ? formatDay(iso) : 'Not sent')
+function saveDateLine(h) {
+  const emailed = store.emailed[h.id]?.['save-the-date']
+  if (!emailed) return sentLine(h.save_the_date_sent_at)
+  const day = formatDay(emailed)
+  return !h.save_the_date_sent_at || formatDay(h.save_the_date_sent_at) === day ? `${day}, by email` : `${sentLine(h.save_the_date_sent_at)} (emailed ${day})`
+}
+
+const allPicked = computed(() => rows.value.length > 0 && rows.value.every((h) => picked.value.has(h.id)))
+function pickAll(on) {
+  picked.value = new Set(on ? rows.value.map((h) => h.id) : [])
+}
+function togglePick(id) {
+  const next = new Set(picked.value)
+  next.has(id) ? next.delete(id) : next.add(id)
+  picked.value = next
+}
+async function markSent(field, what) {
+  if (!markDay.value) return toast('Pick a date first.', 'error')
+  marking.value = true
+  const ids = [...picked.value]
+  const { error } = await supabase.from('households').update({ [field]: fromDateInput(markDay.value) }).in('id', ids)
+  marking.value = false
+  if (failed(error, 'mark what was sent')) return
+  await loadHouseholds()
+  picked.value = new Set()
+  toast(`Marked the ${what} as sent for ${plural(ids.length, 'household')}`)
+}
 
 const sharedForm = SITE_URL + '/address'
 const meetLucy = SITE_URL + '/'
@@ -45,13 +85,17 @@ function blank() {
   return {
     id: null, name: '', greeting: '', email: '', phone: '', address1: '', address2: '', city: '', state: '',
     postal_code: '', country: 'United States', group_tag: '', notes: '', personal_message: '', guests: [], eventIds: [],
+    contactSent: '', saveDateSent: '',
   }
 }
 
 function edit(h) {
   confirmDelete.value = false
   editing.value = h
-    ? { ...h, guests: h.guests.map((g) => ({ ...g })), eventIds: h.household_events.map((e) => e.event_id) }
+    ? {
+        ...h, guests: h.guests.map((g) => ({ ...g })), eventIds: h.household_events.map((e) => e.event_id),
+        contactSent: toDateInput(h.address_request_sent_at), saveDateSent: toDateInput(h.save_the_date_sent_at),
+      }
     : blank()
 }
 
@@ -83,6 +127,9 @@ async function save() {
   fields.country = (e.country || '').trim() || 'United States'
 
   const before = store.households.find((h) => h.id === e.id)
+  // Sent dates marked by hand. Only a changed day is saved, so a send time from the email stays as it was.
+  if (e.contactSent !== toDateInput(before?.address_request_sent_at)) fields.address_request_sent_at = fromDateInput(e.contactSent)
+  if (e.saveDateSent !== toDateInput(before?.save_the_date_sent_at)) fields.save_the_date_sent_at = fromDateInput(e.saveDateSent)
   // A changed address needs the guest to confirm it again.
   if (!before || addressLine(before) !== addressLine({ ...fields })) {
     fields.address_updated_at = fields.address1 ? new Date().toISOString() : null
@@ -146,11 +193,12 @@ async function remove() {
 }
 
 function exportCsv() {
-  const header = ['name', 'greeting', 'guests', 'email', 'phone', 'address1', 'address2', 'city', 'state', 'postal_code', 'country', 'info_status', 'group', 'notes', 'personal_link']
+  const header = ['name', 'greeting', 'guests', 'email', 'phone', 'address1', 'address2', 'city', 'state', 'postal_code', 'country', 'info_status', 'contact_email_sent', 'save_the_date_sent', 'group', 'notes', 'personal_link']
   const body = rows.value.map((h) => {
     return [
       h.name, h.greeting, h.guests.map((g) => (g.is_primary ? fullName(g) : familyLine(g))).join('; '),
-      h.email, h.phone, h.address1, h.address2, h.city, h.state, h.postal_code, h.country, statusLabel[addressStatus(h)], h.group_tag, h.notes, inviteLink(h),
+      h.email, h.phone, h.address1, h.address2, h.city, h.state, h.postal_code, h.country, statusLabel[addressStatus(h)],
+      toDateInput(h.address_request_sent_at), toDateInput(h.save_the_date_sent_at), h.group_tag, h.notes, inviteLink(h),
     ]
   })
   downloadCsv('lucy-bat-mitzvah-guest-list.csv', [header, ...body])
@@ -202,6 +250,7 @@ async function runImport() {
       <div><strong>{{ stats.confirmed }}</strong> confirmed</div>
       <div><strong>{{ stats.unconfirmed }}</strong> not confirmed yet</div>
       <div :class="{ 'is-warn': stats.needed }"><strong>{{ stats.needed }}</strong> need an address</div>
+      <div><strong>{{ stats.saveDates }}</strong> save the dates sent</div>
     </div>
 
     <div class="ashare">
@@ -227,6 +276,9 @@ async function runImport() {
         <option value="unconfirmed">Info not confirmed</option>
         <option value="confirmed">Info confirmed</option>
         <option value="noemail">No email</option>
+        <option value="nocontact">Contact email not sent</option>
+        <option value="nosavedate">Save the date not sent</option>
+        <option value="savedate">Save the date sent</option>
       </select>
       <select v-if="groups.length" v-model="group" aria-label="Filter by group">
         <option value="">All groups</option>
@@ -238,6 +290,15 @@ async function runImport() {
       <button class="abtn abtn--primary" @click="edit(null)">Add a household</button>
     </div>
 
+    <div v-if="picked.size" class="atools amark">
+      <strong>{{ plural(picked.size, 'household') }} selected</strong>
+      <label class="amark__day">Sent on <input v-model="markDay" type="date" /></label>
+      <button class="abtn abtn--small abtn--primary" :disabled="marking" @click="markSent('save_the_date_sent_at', 'save the date')">Mark save the date sent</button>
+      <button class="abtn abtn--small" :disabled="marking" @click="markSent('address_request_sent_at', 'contact email')">Mark contact email sent</button>
+      <span class="atools__gap"></span>
+      <button class="abtn abtn--small abtn--quiet" @click="pickAll(false)">Clear</button>
+    </div>
+
     <div v-if="!store.households.length && !store.loading" class="aempty">
       <h2>No one on the list yet</h2>
       <p>Add a household, or import a spreadsheet of everyone you plan to invite. Info people send through the shared link shows up under the inbox.</p>
@@ -246,10 +307,14 @@ async function runImport() {
     <div v-else class="atable-wrap">
       <table class="atable">
         <thead>
-          <tr><th>Household</th><th>People</th><th>Email and phone</th><th>Mailing address</th><th>Group</th><th></th></tr>
+          <tr>
+            <th><input type="checkbox" :checked="allPicked" :disabled="!rows.length" aria-label="Select everyone shown" @change="pickAll($event.target.checked)" /></th>
+            <th>Household</th><th>People</th><th>Email and phone</th><th>Mailing address</th><th>Sent</th><th>Group</th><th></th>
+          </tr>
         </thead>
         <tbody>
           <tr v-for="h in rows" :key="h.id" tabindex="0" @click="edit(h)" @keydown.enter="edit(h)">
+            <td @click.stop><input type="checkbox" :checked="picked.has(h.id)" :aria-label="'Select ' + h.name" @change="togglePick(h.id)" /></td>
             <td><strong>{{ h.name }}</strong><small v-if="h.greeting">{{ h.greeting }}</small></td>
             <td>{{ peopleLine(h) }}</td>
             <td>{{ h.email }}<small v-if="h.phone">{{ h.phone }}</small></td>
@@ -257,10 +322,14 @@ async function runImport() {
               <template v-if="hasAddress(h)">{{ addressLine(h) }}<br /></template>
               <span class="achip" :class="'achip--' + addressStatus(h)">{{ statusLabel[addressStatus(h)] }}</span>
             </td>
+            <td class="asent">
+              <span>Contact email: {{ sentLine(h.address_request_sent_at) }}</span>
+              <span>Save the date: {{ saveDateLine(h) }}</span>
+            </td>
             <td>{{ h.group_tag }}</td>
             <td><button class="abtn abtn--small" @click.stop="copyText(inviteLink(h), 'Personal link copied')">Copy link</button></td>
           </tr>
-          <tr v-if="!rows.length"><td colspan="6" class="atable__none">Nothing matches that search.</td></tr>
+          <tr v-if="!rows.length"><td colspan="8" class="atable__none">Nothing matches that search.</td></tr>
         </tbody>
       </table>
     </div>
@@ -304,6 +373,13 @@ async function runImport() {
         <h3>Invited to</h3>
         <div class="achecks">
           <label v-for="ev in store.events" :key="ev.id"><input v-model="editing.eventIds" type="checkbox" :value="ev.id" /> {{ ev.name }}</label>
+        </div>
+
+        <h3>Sent</h3>
+        <p class="ahint">Emails sent from the Email tab fill these in. Mark anything you mailed, texted, or emailed yourself; clear a date if it did not go out.</p>
+        <div class="agrid">
+          <label class="afield afield--2"><span>Contact email sent</span><input v-model="editing.contactSent" type="date" /></label>
+          <label class="afield afield--2"><span>Save the date sent</span><input v-model="editing.saveDateSent" type="date" /></label>
         </div>
 
         <label class="afield"><span>Personal message for their invitation page</span><textarea v-model="editing.personal_message" rows="3"></textarea></label>
